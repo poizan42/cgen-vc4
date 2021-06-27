@@ -682,7 +682,7 @@
 
 (define (gen-reg-access-defn hw prefix type scalar? get-code set-code)
   (string-append
-   "/* Get the value of " (obj:str-name hw) ".  */\n\n"
+   "\n/* Get the value of " (obj:str-name hw) ".  */\n\n"
    type "\n"
    (gen-reg-getter-fn hw prefix)
    " (SIM_CPU *current_cpu"
@@ -698,7 +698,7 @@
    type " newval)\n"
    "{\n"
    set-code
-   "}\n\n")
+   "}\n")
 )
 
 ; Memory support.

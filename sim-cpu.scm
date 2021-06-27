@@ -316,7 +316,7 @@ typedef struct trace_record {
 
 (define (/gen-cpu-record-results)
   (string-list
-   "\
+   "
 /* Record trace results for INSN.  */
 
 void
@@ -919,7 +919,6 @@ SEM_FN_NAME (@prefix@,init_idesc_table) (SIM_CPU *current_cpu)
 
 #include \"sim-main.h\"
 #include \"cgen-ops.h\"
-
 "
    /gen-cpu-reg-access-defns
    ; This code isn't ready yet.

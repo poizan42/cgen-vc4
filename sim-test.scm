@@ -106,8 +106,8 @@
   (let ((test-data (map (lambda (op) (operand-test-data op n)) op-list))
 	(len (length op-list)))
     ; FIXME: Make slicker later.
-    (cond ((=? len 0) (list (list)))
-	  ((=? len 1) test-data)
+    (cond ((= len 0) (list (list)))
+	  ((= len 1) test-data)
 	  (else (list (map car test-data)))))
 )
 

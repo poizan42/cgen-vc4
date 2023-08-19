@@ -37,10 +37,6 @@
       )
 )
 
-; FIXME: to be deleted
-(define =? =)
-(define >=? >=)
-
 (if (not (symbol-bound? #f '%stat))
     (begin
       (define %stat stat)

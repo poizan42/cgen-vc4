@@ -278,7 +278,7 @@
 				  "sanitize-"
 				  san-code " */")
 		   "")
-	       (if (or san? (=? (remainder n 4) 0))
+	       (if (or san? (= (remainder n 4) 0))
 		   "\n "
 		   "")
 	       (if (= n 0)

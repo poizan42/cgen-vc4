@@ -771,12 +771,12 @@
 			   (begin
 			     (close-port port)
 			     ; End of file, did we find the text?
-			     (if (=? start -1)
+			     (if (= start -1)
 				 ""
 				 (substring result start index))))
 			  ((char=? char #\newline)
 			   ; Check for start delim or end delim?
-			   (if (=? start -1)
+			   (if (= start -1)
 			       (if (string=? (substring result line
 							(+ (string-length start-delim)
 							   line))

@@ -1,0 +1,17 @@
+Makefile
+config.log
+config.status
+stamp-cgen
+autom4te.cache
+*.info
+*.tmp
+*.out
+testsuite/*.cpu
+testsuite/test-utils.sh
+*~
+
+# In case someone runs automake -a locally.
+config.guess
+config.sub
+install-sh
+missing

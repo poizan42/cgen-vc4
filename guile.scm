@@ -6,8 +6,6 @@
 (define (eval1 expr)
   (eval expr (current-module)))
 
-(define load primitive-load-path)
-
 (define %stat stat)
 
 (debug-enable 'backtrace)

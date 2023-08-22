@@ -62,41 +62,42 @@
 
 ;; Variables representing misc. global constants.
 
-;; Load the base cgen files.
+(eval-when (expand load eval)
+	   ;; Load the base cgen files.
 
-(load "pmacros")
-(load "cos")
-(load "slib/logical")
-(load "slib/sort")
-;; Used to pretty-print debugging messages.
-(load "slib/pp")
-;; Used by pretty-print.
-(load "slib/random")
-(load "slib/genwrite")
-(load "utils")
-(load "utils-cgen")
-(load "attr")
-(load "enum")
-(load "mach")
-(load "model")
-(load "types")
-(load "mode")
-(load "ifield")
-(load "iformat")
-(load "hardware")
-(load "operand")
-(load "insn")
-(load "minsn")
-(load "decode")
-(load "rtl")
-(load "rtl-traverse")
-(load "rtl-xform")
-(load "rtx-funcs")
-(load "rtl-c")
-(load "semantics")
-(load "sem-frags")
-(load "utils-gen")
-(load "pgmr-tools")
+	   (load-from-path "pmacros")
+	   (load-from-path "cos")
+	   (load-from-path "slib/logical")
+	   (load-from-path "slib/sort")
+	   ;; Used to pretty-print debugging messages.
+	   (load-from-path "slib/pp")
+	   ;; Used by pretty-print.
+	   (load-from-path "slib/random")
+	   (load-from-path "slib/genwrite")
+	   (load-from-path "utils")
+	   (load-from-path "utils-cgen")
+	   (load-from-path "attr")
+	   (load-from-path "enum")
+	   (load-from-path "mach")
+	   (load-from-path "model")
+	   (load-from-path "types")
+	   (load-from-path "mode")
+	   (load-from-path "ifield")
+	   (load-from-path "iformat")
+	   (load-from-path "hardware")
+	   (load-from-path "operand")
+	   (load-from-path "insn")
+	   (load-from-path "minsn")
+	   (load-from-path "decode")
+	   (load-from-path "rtl")
+	   (load-from-path "rtl-traverse")
+	   (load-from-path "rtl-xform")
+	   (load-from-path "rtx-funcs")
+	   (load-from-path "rtl-c")
+	   (load-from-path "semantics")
+	   (load-from-path "sem-frags")
+	   (load-from-path "utils-gen")
+	   (load-from-path "pgmr-tools"))
 
 ;; A list of three numbers designating the cgen version: major minor fixlevel.
 ;; The "50" is a generic indicator that we're between 1.1 and 1.2.

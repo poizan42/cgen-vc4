@@ -6,8 +6,8 @@
 ;; This file contains a collection of utilities for use when
 ;; analyzing cpu files from Scheme.
 
-(define srcdir ".")
-(set! %load-path (cons srcdir %load-path))
+(define srcdir (dirname (current-filename)))
+(add-to-load-path srcdir)
 
 (define (load-doc)
   (load "read")

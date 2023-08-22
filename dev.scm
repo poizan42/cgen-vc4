@@ -6,11 +6,11 @@
 ; This file is loaded in during an interactive guile session to
 ; develop and debug CGEN.
 
-; First load guile.scm to coerce guile into something we've been using.
-; Guile is always in flux.
-(load "guile.scm")
-
-(load "dev-utils.scm")
+(eval-when (expand load eval)
+	   ;; First load guile.scm to coerce guile into something we've been using.
+	   ;; Guile is always in flux.
+	   (load-from-path "guile")
+	   (load-from-path "dev-utils"))
 
 ; Also defined in read.scm, but we need it earlier.
 (define APPLICATION 'UNKNOWN)

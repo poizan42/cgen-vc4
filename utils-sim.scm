@@ -684,14 +684,14 @@
 		(obj:name (dtable-entry-value (car rest)))))
       (string-append indent "  case "
 		     (number->string (dtable-entry-index entry))
-		     " : /* fall through */\n"))
+		     ":\n"))
 
      (else
       (let ((consistent-base-insn? (and (equal? APPLICATION 'SID-SIMULATOR)
 					(> (state-base-insn-bitsize)
 					   (insn-length insn)))))
 	(string-append indent "  case "
-		       (number->string (dtable-entry-index entry)) " :"
+		       (number->string (dtable-entry-index entry)) ":"
 		       ;; Compensate for base-insn-size > current-insn-size by
 		       ;; adjusting entire_insn.
 		       ;; Activate this logic only for sid simulators; they are
@@ -825,7 +825,7 @@
     (string-list
      indent "  case "
      (number->string (dtable-entry-index entry))
-     " :\n"
+     ":\n"
 
      (let ((iflds-tracking (/decode-expr-ifield-tracking expr-list))
 	   (indent (string-append indent "    ")))
@@ -914,7 +914,7 @@
   (string-list
    indent "  case "
    (number->string (dtable-entry-index table))
-   " :"
+   ":"
    ; If table is same as next, just emit a "fall through" to cut down on
    ; generated code.
    (if (and (not (null? rest))
@@ -923,7 +923,7 @@
 	    ; Ensure same table.
 	    (eqv? (subdtable-key (dtable-entry-value table))
 		  (subdtable-key (dtable-entry-value (car rest)))))
-       " /* fall through */\n"
+       "\n"
        (string-list
 	"\n"
 	(/gen-decoder-switch switch-num
@@ -1074,7 +1074,7 @@
 		  result))))
 
      ;; ??? Can delete if all cases are present.
-     indent "  default : "
+     indent "  default: "
      (/gen-decode-default-entry invalid-insn fn?) "\n"
      indent "  }\n"
      indent "}\n"

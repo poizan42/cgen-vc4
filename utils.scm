@@ -1278,7 +1278,7 @@
   (cons "\
 THIS FILE IS MACHINE GENERATED WITH CGEN.
 
-Copyright (C) 1996-2025 Free Software Foundation, Inc.
+Copyright (C) 1996-2026 Free Software Foundation, Inc.
 "
 	"\
    This file is free software; you can redistribute it and/or modify
@@ -1303,7 +1303,7 @@ Copyright (C) 1996-2025 Free Software Foundation, Inc.
   (cons "\
 THIS FILE IS MACHINE GENERATED WITH CGEN.
 
-Copyright (C) 2000-2025 Red Hat, Inc.
+Copyright (C) 2000-2026 Red Hat, Inc.
 "
 	"\
 "))

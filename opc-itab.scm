@@ -319,17 +319,68 @@
   (string-append "& " (gen-sym (insn-ifmt insn)))
 )
 
-; Return the definition of an instruction value entry.
+; Return "0x1, 0x2, 0x3" for the list of numbers (1 2 3).
+
+(define (/gen-hex-list lst)
+  (string-drop 2
+	       (apply string-append
+		      (map (lambda (n) (string-append ", 0x" (number->string n 16)))
+			   lst)))
+)
+
+; Return the word at index N (counting from the base insn word) of the
+; full-insn-width integer X, e.g. word 0 is the base insn word.
+
+(define (/insn-word-of x n base-len)
+  (logand (ash x (- (* base-len n)))
+	  (- (ash 1 base-len) 1))
+)
+
+; Return the definition of an instruction value entry: a CGEN_IVALUE initializer.
+;
+; For an insn that fits the base insn word this is just "{ base_value }".
+;
+; For a variable-length ISA whose insns are wider than the base insn word, the
+; constant (opcode) bits in the later words do not fit base_value -- it is only
+; CGEN_INSN_INT wide.  Those words are emitted as two extra arrays, one of values
+; and one of masks, indexed by word number counting from the word *after* the base:
+;
+;   { 0xe700, { 0x0, 0xf800 }, { 0x0, 0xf800 } }
+;
+; i.e. base word 0xe700, nothing constant in word 1, and 0xf800 constant in word 2.
+; The disassembler rejects a candidate insn when (word & mask) != value; the
+; assembler lays the values down before inserting operands.  Both are guarded by
+; CGEN_MAX_EXTRA_OPCODE_OPERANDS, which sizes the arrays -- see (gen-max-extra-
+; opcode-operands) in desc-cpu.scm.
+;
+; Trailing all-zero words are dropped, but an interior zero word must be kept as a
+; placeholder so the later words keep their index.
 
 (define (gen-ivalue-entry insn)
-  (string-list "{ "
-	       "0x" (number->string (insn-value insn) 16)
-	       (if #f ; (ifmt-opcodes-beyond-base? (insn-ifmt insn))
-		   (string-list ", { "
-				; ??? wip: opcode values beyond the base insn
-				"0 }")
-		   "")
-	       " }")
+  (let* ((base-len (state-base-insn-bitsize))
+	 (value (insn-value insn))
+	 (base-value (/insn-word-of value 0 base-len))
+	 (extra-words
+	  (if (insn-opcodes-beyond-base? insn)
+	      (let ((mask (insn-full-mask insn)))
+		; Pair up (value . mask) per extra word, then drop trailing zeros.
+		(let loop ((n (insn-extra-opcode-words insn))
+			   (pairs '()))
+		  (if (= n 0)
+		      pairs
+		      (let ((v (/insn-word-of value n base-len))
+			    (m (/insn-word-of mask n base-len)))
+			(if (and (null? pairs) (= v 0) (= m 0))
+			    (loop (- n 1) pairs) ; trailing zero word, drop it
+			    (loop (- n 1) (cons (cons v m) pairs)))))))
+	      '())))
+    (string-list "{ "
+		 "0x" (number->string base-value 16)
+		 (if (null? extra-words)
+		     ""
+		     (string-list ", { " (/gen-hex-list (map car extra-words)) " }"
+				  ", { " (/gen-hex-list (map cdr extra-words)) " }"))
+		 " }"))
 )
 
 ; Generate an insn opcode entry for INSN.

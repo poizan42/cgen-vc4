@@ -290,6 +290,34 @@ const CGEN_HW_ENTRY @arch@_cgen_hw_table[] =
 
 ; Utilities of cgen-opc.h.
 
+; Return the #define of CGEN_MAX_EXTRA_OPCODE_OPERANDS, or "" if this
+; architecture doesn't need it.
+;
+; It sizes the per-extra-word opcode value/mask arrays in CGEN_IVALUE, and is only
+; emitted when some insn actually has constant (opcode) bits beyond the base insn
+; word -- for every other architecture the arrays don't exist and the assembler /
+; disassembler code that walks them compiles out, exactly as before.
+;
+; The count covers the *longest* insn rather than only the words that happen to
+; carry opcode bits: the assembler's insert loop in cgen-ibld.in indexes these
+; arrays once per word of the insn being built, so a shorter array would be read
+; out of bounds for the longest insns.
+
+(define (gen-max-extra-opcode-operands)
+  (let ((base-len (state-base-insn-bitsize))
+	(max-len (apply max (map isa-max-insn-bitsize (current-isa-list)))))
+    (if (and (> base-len 0)
+	     (> max-len base-len)
+	     (any-true? (map insn-opcodes-beyond-base?
+			     (non-multi-insns (current-insn-list)))))
+	(string-append
+	 "/* Number of words beyond the base insn that can hold opcode bits.  */\n"
+	 "#define CGEN_MAX_EXTRA_OPCODE_OPERANDS "
+	 (number->string (- (quotient (+ max-len base-len -1) base-len) 1))
+	 "\n\n")
+	""))
+)
+
 ; Return #define's of several constants.
 ; FIXME: Some of these to be moved into table of structs, one per cpu family.
 
@@ -320,6 +348,7 @@ const CGEN_HW_ENTRY @arch@_cgen_hw_table[] =
    (number->string (bits->bytes
 		    (apply max (map isa-max-insn-bitsize (current-isa-list)))))
    "\n\n"
+   (gen-max-extra-opcode-operands)
    ; This tells the assembler/disassembler whether or not it can use an int to
    ; record insns, which is faster.  Since this controls the typedef of the
    ; insn buffer, only enable this if all isas support it.

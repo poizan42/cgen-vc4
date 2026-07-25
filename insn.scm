@@ -21,6 +21,7 @@
 		iflds
 		(/insn-value . #f) ; Lazily computed cache
 		(/insn-base-value . #f) ; Lazily computed cache
+		(/insn-full-mask . #f) ; Lazily computed cache
 
 		; RTL source of assertions of ifield values or #f if none.
 		; This is used, for example, by the decoder to help
@@ -972,6 +973,64 @@
 			   )))
 	(elm-set! insn '/insn-value value)
 	value))
+)
+
+; Given INSN, return the bitmask of constant values (the opcode field) over the
+; *whole* insn, not just the base part.
+;
+; This is the mask counterpart of (insn-value), which already spans the whole insn:
+; both walk the same constant ifields, one summing (ifld-value), this one summing
+; (ifld-mask).  Word N of the result sits at bit offset N * base-insn-bitsize, the
+; same layout (insn-value) produces.
+;
+; (insn-base-mask) covers only the first (ifmt-mask-length) bits, which is why it
+; cannot answer questions about opcode bits in later words -- see the FIXME in
+; (compute-insn-base-mask) about "constant fields appearing outside the base insn".
+;
+; Used to emit the per-extra-word opcode masks needed by variable-length ISAs whose
+; insns are wider than the base insn (e.g. VC4, base 16 bits, insns up to 80).
+
+(define (insn-full-mask insn)
+  (if (elm-get insn '/insn-full-mask)
+      (elm-get insn '/insn-full-mask)
+      (let* ((iflds (insn-iflds insn))
+	     (constant-iflds (find ifld-constant? (ifields-base-ifields iflds)))
+	     (mask
+	      (if (null? constant-iflds)
+		  0
+		  (let* ((total-len (insn-length insn))
+			 (lsb0? (ifld-lsb0? (car constant-iflds)))
+			 (container (make <bitrange>
+					  0 ; word-offset
+					  (if lsb0? (- total-len 1) 0) ; start
+					  total-len ; length
+					  total-len ; word-length
+					  lsb0?)))
+		    (apply +
+			   (map (lambda (fld)
+				  (ifld-mask fld (insn-base-mask-length insn) container))
+				constant-iflds))))))
+	(elm-set! insn '/insn-full-mask mask)
+	mask))
+)
+
+; Given INSN, return the number of words beyond the base insn word, i.e. how many
+; entries the extra opcode value/mask arrays need for it.  0 if it fits the base.
+
+(define (insn-extra-opcode-words insn)
+  (let ((base-len (state-base-insn-bitsize)))
+    (if (or (= base-len 0) (<= (insn-length insn) base-len))
+	0
+	(- (quotient (+ (insn-length insn) base-len -1) base-len) 1)))
+)
+
+; Return a boolean indicating whether INSN has constant (opcode) bits beyond the
+; base insn word.  Such insns cannot be identified by base_value alone.
+
+(define (insn-opcodes-beyond-base? insn)
+  (let ((base-len (state-base-insn-bitsize)))
+    (and (> base-len 0)
+	 (> (insn-full-mask insn) (- (ash 1 base-len) 1))))
 )
 
 ;; Return the base value of INSN.
